@@ -113,7 +113,7 @@ Turn features on and off in the launcher's **Mods** page. Remap controls in **Co
 1. Download the **Mega Man 2 Plus** Windows ZIP and extract it.
 2. Run `MegaMan2Recomp.exe` and select your own **Mega Man 2 (USA)** ROM.
 3. Set up your controllers/keyboard in **Controls**.
-4. Pick your mods, characters, and difficulty in **Mods**, then press **Play**.
+4. Pick your mods, characters, colors in **Mods**, then press **Play**.
 
 For co-op, enable **Co-op** in Mods, select the number of players (2P–4P), and assign a controller to each seat in Controls. For slide and charge shot, select your **Mega Man 4 (USA)** ROM when you enable them.
 
