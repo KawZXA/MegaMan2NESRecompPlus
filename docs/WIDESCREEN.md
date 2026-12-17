@@ -15,6 +15,7 @@ Options:
 | Aspect | **Fit to screen** (adaptive, 16:15 .. 32:9), 16:9 (426), 21:9 (560), 32:9 (854) |
 | Enemies and items | **Spawn across the wide view** (default) / **4:3 spawns** (original activation timing) |
 | Health bars | **Screen edge** (default) / beside the playfield |
+| Pipi spawn behavior | **On** (default) brings the bird and egg in from the wide edge. Off uses the original 4:3 edge. Egg-drop timing stays the same. Applies to single-player with expanded spawns. |
 
 Developer overrides (win over the saved Mods selection; headless runs accept them too):
 

@@ -11,6 +11,7 @@
 #include "cyc_host_extras.h"
 #include "cyc_render.h"
 #include "cyc_video.h"
+#include "cyc_widescreen.h"
 #include "cyc_interpolation.h"
 #include "mod_function_hooks.h"
 #include "mod_runtime.h"
@@ -29,6 +30,7 @@ void mm2_game_register(void);
 const uint8_t *mm2_ram;
 int          g_mm2_enabled;
 int          g_mm2_hud_edges = 1;
+int          g_mm2_pipi_entry = 1;
 int          g_mm2_flicker_free;     /* the No sprite flicker feature (mm2_noflicker_set); off until a mod or option turns it on */
 Mm2SpawnMode g_mm2_spawns = MM2_SPAWN_WIDENED;
 
@@ -551,6 +553,7 @@ void mm2_ws_set_mod_enabled(int enabled) {
     if (!g_mm2_enabled) {
         s_aspect = NES_VIDEO_FIT;
         g_mm2_hud_edges = 1;
+        g_mm2_pipi_entry = 1;
         g_mm2_spawns = MM2_SPAWN_WIDENED;
     }
     apply();
@@ -562,6 +565,10 @@ void mm2_ws_configure(const char *aspect, const char *spawns, const char *hud) {
     if (aspect && nes_video_geometry_parse(aspect, &value) && value != NES_VIDEO_STOCK) s_aspect = value;
     g_mm2_spawns = spawns && !strcmp(spawns, "classic") ? MM2_SPAWN_CLASSIC : MM2_SPAWN_WIDENED;
     g_mm2_hud_edges = !hud || strcmp(hud, "center") != 0;
+    /* This only affects solo play. Keep the local preference across netplay. */
+    char pipi[16];
+    g_mm2_pipi_entry = !nes_mod_option_value(CYC_WIDESCREEN_PACKAGE, CYC_WIDESCREEN_FEATURE,
+                                             "pipi-spawn", pipi, sizeof pipi) || strcmp(pipi, "false") != 0;
     apply();
 }
 

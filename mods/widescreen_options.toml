@@ -25,3 +25,11 @@ label = "Screen edge"
 [[option.choice]]
 value = "center"
 label = "Beside the playfield"
+
+[[option]]
+feature = "widescreen"
+id = "pipi-spawn"
+label = "Pipi spawn behavior"
+description = "On (default) — Pipi flies in from beyond the widescreen edge. Off — Pipi appears at the original 4:3 edge, partway across the screen. Both use the same egg-drop timing. Applies to single-player with Spawn across the wide view."
+type = "boolean"
+default = true

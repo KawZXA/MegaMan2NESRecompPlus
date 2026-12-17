@@ -347,7 +347,7 @@ static int pipi_cleanup_hook(uint16_t addr) {
  * and its attached egg from just beyond the wide edge to their original
  * positions before contact can occur. Shots use the same displacement. */
 int mm2_pipi_entry_offset(int slot, int cam) {
-    if (slot < 16 || slot >= 32 || !s_enabled || g_mm2_view_width <= 256 ||
+    if (slot < 16 || slot >= 32 || !g_mm2_pipi_entry || !s_enabled || g_mm2_view_width <= 256 ||
         g_mm2_spawns != MM2_SPAWN_WIDENED || mm2_coop_enabled()) return 0;
     if (RAM(RAM_aobject_pointer + slot) == 0x3A) {
         int parent = RAM(0x0110 + slot);
