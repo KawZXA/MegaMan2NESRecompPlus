@@ -204,6 +204,7 @@ void mm2_game_frame_end(void);
 void mm2_game_actor_abort(void);
 /* The live view window in world X: [left, left + width) for the current frame. */
 void mm2_game_view(int *left, int *right);
+bool mm2_generator_bounds(int stage, int type, int index, int *left, int *right);
 extern int g_mm2_view_width;   /* the SIMULATION width: spawning, culling and the object frames use it.  It is the
                                   widest window seen since the stage start or respawn and never shrinks inside a room, so
                                   resizing the window cannot despawn what a wider view already created. */

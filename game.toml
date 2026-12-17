@@ -159,6 +159,12 @@ length = 8
 crc32 = 0x0AA10079
 
 [[mod_function_hook]]
+id = "mm2.widescreen.pipi-cleanup"   # tail of Pipi's handler, after the bird leaves
+addr = 0xAC85
+length = 8
+crc32 = 0x7F56FFC9
+
+[[mod_function_hook]]
 id = "mm2.widescreen.zone-remove"   # zone marker: "remove every object of type $00" (protect objects the original window creates later)
 addr = 0x9652
 length = 8

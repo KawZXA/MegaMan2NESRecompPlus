@@ -75,23 +75,9 @@ static int entry(int kind,int idx) {
     return sc==255?-1:(sc<<8)|x;
 }
 static unsigned generator_targets(int type,int idx) {
-    int marker;
-    switch(type) {
-        case 0x1E: marker=0x20; break; /* Kukku */
-        case 0x37: marker=0x39; break; /* Pipi */
-        case 0x47: marker=0x4A; break; /* Mole */
-        default: return 3;
-    }
-    int stage=mm2_coop_world_stage();
-    int left=-1,right=65536;
-    /* These generators follow their target. Their removal markers delimit
-     * which cameras can own them, even after they move away from their entry. */
-    for(int i=idx-1;i>=0;i--)
-        if(mm2_world_bank_byte(stage,(uint16_t)(0xB900+i))==marker){left=entry(0,i);break;}
-    for(int i=idx+1;i<256;i++) {
-        int x=entry(0,i);if(x<0)break;
-        if(mm2_world_bank_byte(stage,(uint16_t)(0xB900+i))==marker){right=x;break;}
-    }
+    int left,right;
+    if(type!=0x1E && type!=0x37 && type!=0x47)return 3;
+    if(!mm2_generator_bounds(mm2_coop_world_stage(),type,idx,&left,&right))return 3;
     unsigned mask=0;
     for(int seat=0;seat<2;seat++) {
         if(!mm2_coop_view_present(seat))continue;
