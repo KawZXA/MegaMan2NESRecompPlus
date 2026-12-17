@@ -342,6 +342,34 @@ static int pipi_cleanup_hook(uint16_t addr) {
            RAM(RAM_aobject_pointer + egg) != 0x3A || RAM(0x0110 + egg) != r.x;
 }
 
+/* Extend only the flight before the egg release. The AI still measures
+ * the original distance to the player at $AC52. Map the incoming bird
+ * and its attached egg from just beyond the wide edge to their original
+ * positions before contact can occur. Shots use the same displacement. */
+int mm2_pipi_entry_offset(int slot, int cam) {
+    if (slot < 16 || slot >= 32 || !s_enabled || g_mm2_view_width <= 256 ||
+        g_mm2_spawns != MM2_SPAWN_WIDENED || mm2_coop_enabled()) return 0;
+    if (RAM(RAM_aobject_pointer + slot) == 0x3A) {
+        int parent = RAM(0x0110 + slot);
+        if (parent < 16 || parent >= 32 || RAM(0x0110 + parent) != slot - 15 ||
+            !(RAM(RAM_aobject_flag + parent) & 0x80)) return 0;
+        slot = parent;
+    }
+    if (RAM(RAM_aobject_pointer + slot) != 0x38 || RAM(0x04E0 + slot)) return 0;
+    int side = (RAM(RAM_aobject_flag + slot) & 0x40) ? -1 : 1;
+    int player = obj16(0), distance = side * (obj16(slot) - player);
+    int start = cam + (side > 0 ? 248 : 8);
+    int span = side * (start - player) - 48;
+    if (distance <= 48 || span <= 0) return 0;
+    int nx0;
+    int left = mm2_view_left(cam, g_mm2_view_width, mm2_run_left(RAM(RAM_zstart_scrolling_mapset)),
+                             mm2_run_right(RAM(RAM_zend_scrolling_mapset)), &nx0);
+    int edge = side > 0 ? left + g_mm2_view_width + 16 : left - 16;
+    int remaining = distance - 48;
+    if (remaining > span) remaining = span;
+    return (edge - start) * remaining / span;
+}
+
 static int enemy_begin_hook(uint16_t addr) {
     (void)addr;
     s_e.active = 0;
@@ -396,7 +424,8 @@ static int enemy_begin_hook(uint16_t addr) {
         else return 0;                      /* stays frozen: dispatch is redirected */
     }
     if (s_dstate[slot] != D_ACTIVE) return 0;
-    int visible = needs_frame(slot);
+    int entry_offset = mm2_pipi_entry_offset(slot, camera16());
+    int visible = entry_offset || needs_frame(slot);
     if (!visible && (native || mm2_coop_enabled())) return 0;
     /* The object runs its handler under the widened view.  Mover: the camera is placed on it for the mover's
      * on-screen test only (mover_begin_hook).  Beyond the native picture its 8-bit values are wrong (they wrap
@@ -412,7 +441,7 @@ static int enemy_begin_hook(uint16_t addr) {
     if (!visible) POKE(0x2D, (uint8_t)(e8 ^ 0x80));
     for (int k = 2; k <= 9; k++) {
         s_e.cx[k] = RAM(WEAPON_CX + k);
-        int d = obj16(k) - e;
+        int d = obj16(k) - (e + entry_offset);
         int v;
         if (!visible) v = e8 ^ 0x80;
         else if (margin) v = sat8(d);
