@@ -164,7 +164,11 @@ data and local paths. Share it privately. See DIAGNOSTICS.md for crash recovery.
 
 - 🛠️ **Mega Man 2 Recompiled**: Original recompilation project by Matthew Stanley ([mstan/MegaMan2NESRecomp](https://github.com/mstan/MegaMan2NESRecomp)).
 - 🧪 **Thomu**: Co-op playtesting and generous support for the original project's development.
-- 🎨 **Character sprites**: Proto Man sprites ripped and edited by **Mister Man** via [The Spriters Resource](https://www.spriters-resource.com/wii/mm9/asset/68438/), plus custom Roll, Bass, and Duo sprite sheets. Original character graphics: Capcom.
+- 🎨 **Character sprites**:
+  - Proto Man sprites ripped and edited by **Mister Man** via [The Spriters Resource](https://www.spriters-resource.com/wii/mm9/asset/68438/).
+  - **Duo sprite**: [Mr. Kiwi](https://www.spriters-resource.com/profile/mr.+kiwi/) via The Spriters Resource.
+  - **Roll sprite**: [YorkieYT](https://www.spriters-resource.com/profile/yorkieyt/) via The Spriters Resource.
+  - Plus custom Bass sprite sheets. Original character graphics: Capcom.
 - 🧩 **[lsmmega/mm2](https://github.com/lsmmega/mm2)**: The Mega Man 2 disassembly.
 - ⚙️ Built with [NESRecomp](https://github.com/mstan/nesrecomp) and [recomp-ui](https://github.com/mstan/recomp-ui).
 
