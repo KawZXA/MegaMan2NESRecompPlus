@@ -162,7 +162,7 @@ static int object_world_x(int slot, int cam) {
     if (slot == 0 && (RAM(RAM_zscroll_direction) & 1) && (d == 1 || d == -1)) obj = (cam & ~255) | (obj & 255);   /* one screen: the transition's own bump */
     if(slot==0 && mm2_coop_enabled() && RAM(RAM_zscroll_direction) && !(RAM(RAM_zscroll_direction)&1))
         obj=cam+((obj-cam)&255);
-    return obj;
+    return obj + mm2_pipi_entry_offset(slot, cam);
 }
 
 static int object_begin_hook(uint16_t addr) {

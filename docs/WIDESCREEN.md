@@ -15,6 +15,7 @@ Options:
 | Aspect | **Fit to screen** (adaptive, 16:15 .. 32:9), 16:9 (426), 21:9 (560), 32:9 (854) |
 | Enemies and items | **Spawn across the wide view** (default) / **4:3 spawns** (original activation timing) |
 | Health bars | **Screen edge** (default) / beside the playfield |
+| Pipi spawn behavior | **On** (default) brings the bird and egg in from the wide edge. Off uses the original 4:3 edge. Egg-drop timing stays the same. Applies to single-player with expanded spawns. |
 
 Developer overrides (win over the saved Mods selection; headless runs accept them too):
 
@@ -109,14 +110,15 @@ MegaMan2Recomp.exe ROM --hash-out H --present-out P.png --present-every N --pres
   preview is therefore the game's own first frame of that object (invisible generators draw nothing), animates in
   place, is drawn under the real sprites, never over the native picture, and is gone in the frame the game creates
   the real object. Previews are limited to the wide view of the current run, like the terrain.
-* **Zone markers.** Some spawn-table entries are scripted triggers, not creatures: the "remove" objects
-  (`LDA #T; STA $00; JMP $9652`) delete every object of type T when they come alive; the pipi, mole, kukku, claw and
-  m_445 *generators* (single-instance objects that spawn creatures at the screen edge until a marker ends their zone)
-  rely on them. The wide window creates a generator and its end marker in the same frame, and the marker removed the
-  generator at once (Wily 1: no pipi, no birds; Wily 2: no moles). Two rules restore the original order of events:
-  a marker waits frozen until the original window would have created it, and when it
-  removes objects it spares those the original window would create *after* it (a later table entry going right, an
-  earlier one going left; hook sites `zone-remove`/`zone-remove-end` at `$9652`/`$9666`).
+* **Zone markers.** The stop markers for Pipi, Mole, Kukku, Claw and M-445 wait until the original camera
+  reaches them. The removal routine at `$9652` spares sources the original camera would have created later.
+  A source follows the player, so the game checks the markers on either side of its original table entry
+  to decide when it must stop. This also covers a change of direction after the marker has fired.
+  When a Pipi leaves, it clears its egg slot only if the egg still belongs to it.
+* **Camera locks.** In Wily 1 the platforms can enter the wide view early. The controller that locks the
+  camera and starts the chase stays in the spawn table until the original camera reaches the last screen.
+* **Contact at the edge.** The game checks for hits before it removes departing enemies. Beyond the wide
+  view the collision coordinates keep the player and shots out of reach while the normal removal runs.
 * **Slots.** The 16 enemy/item slots can run out. The wide spawn window is limited by the
   stage's spawn tables (`$B600`/`$B700` enemies, `$BA00`/`$BA40` items, read from the stage
   bank): the entries the original window consumes come first (the original consumes an entry

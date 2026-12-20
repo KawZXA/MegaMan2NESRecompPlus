@@ -143,6 +143,12 @@ static void limit_window(int *l, int *r, int cam, int stage, int right) {
                 idx++;
             }
             while ((p = entry_pos(stage, kind, idx)) >= 0 && p <= *r && n_extra < 300) {
+                /* The Wily 1 controller locks the camera immediately. Leave
+                 * it in the table until the camera reaches the final page. */
+                if (!kind && stage == 8 && mm2_world_bank_byte(stage, 0xB900 + idx) == 0x64) {
+                    *r = p - 1;
+                    break;
+                }
                 if (kind || !mm2_game_skip_enemy(stage, idx)) extra[n_extra++] = p;
                 idx++;
             }
@@ -231,6 +237,7 @@ static int generate_enemy_hook(uint16_t addr) {
 
 enum { NEAR_LO = 48, NEAR_HI = 208 };
 enum { OBJ_SLOTS = 32, WEAPON_CX = 0x06E0 };
+enum { FRAME_VISIBLE = 1, FRAME_LEAVING = 2 };
 
 static struct {
     int active;
@@ -284,23 +291,83 @@ static void delete_object(int k) {
     }
 }
 
-/* Zone markers.  Some spawn-table entries are not creatures but scripted triggers: the "remove" objects
- * (`LDA #T; STA $00; JMP $9652`, home of the pipi, mole, kukku, claw and m_445 generators) delete every
- * object of type T when they come alive.  The original window creates one only when the camera nears it,
- * i.e. after the zone it ends; created early by a wider window it would remove the generator in the frame
- * the generator came alive.  So a marker is created in the margin like anything else but waits frozen until
- * the original window would have created it, whichever spawn mode is on. */
+/* These sources follow the player. Only their spawn-table indices remain
+ * fixed. Each pair names a source and the object that stops it at $9652.
+ * M-445 falls through to that routine without a JMP. */
+static const struct { uint8_t source, stop; } zones[] = {
+    {0x03, 0x05}, {0x07, 0x09}, {0x1E, 0x20}, {0x37, 0x39}, {0x47, 0x4A}
+};
+
 static int is_zone_marker(int type) {
-    static int8_t cache[256];                       /* 0 unknown, 1 marker, -1 not */
-    type &= 0xFF;
-    if (cache[type]) return cache[type] > 0;
-    static const uint8_t pat[7] = { 0xA9, 0x00, 0x85, 0x00, 0x4C, 0x52, 0x96 };
-    int a = mm2_world_prg_byte(0xE, (uint16_t)(0x92F0 + type)) | mm2_world_prg_byte(0xE, (uint16_t)(0x9370 + type)) << 8;
-    int ok = a >= 0x8000 && a < 0xBFF0;
-    for (int i = 0; ok && i < 7; i++)
-        if (i != 1 && mm2_world_prg_byte(0xE, (uint16_t)(a + i)) != pat[i]) ok = 0;
-    cache[type] = ok ? 1 : -1;
-    return ok;
+    for (size_t i = 0; i < sizeof zones / sizeof zones[0]; i++)
+        if (zones[i].stop == type) return 1;
+    return 0;
+}
+
+bool mm2_generator_bounds(int stage, int type, int idx, int *left, int *right) {
+    int marker = 0;
+    for (size_t i = 0; i < sizeof zones / sizeof zones[0]; i++)
+        if (zones[i].source == type) marker = zones[i].stop;
+    if (!marker || idx < 0 || idx >= 255 || mm2_world_bank_byte(stage, 0xB900 + idx) != type)
+        return false;
+    *left = -1;
+    *right = 65536;
+    for (int i = idx - 1; i >= 0; i--)
+        if (mm2_world_bank_byte(stage, 0xB900 + i) == marker) {
+            *left = entry_pos(stage, 0, i);
+            break;
+        }
+    for (int i = idx + 1; i < 256; i++) {
+        int pos = entry_pos(stage, 0, i);
+        if (pos < 0) break;
+        if (mm2_world_bank_byte(stage, 0xB900 + i) == marker) {
+            *right = pos;
+            break;
+        }
+    }
+    return true;
+}
+
+/* Pipi retains a one-based egg index after the egg breaks. In the extra
+ * travel time before the bird leaves, a pickup or even the zone stop can
+ * reuse that slot. Return from the handler before its final clear unless
+ * the live egg still points back to this bird. */
+static int pipi_cleanup_hook(uint16_t addr) {
+    (void)addr;
+    if (mm2_coop_enabled() || g_mm2_view_width <= 256) return 0;
+    CycModRegs r;
+    cyc_mod_regs(&r);
+    int egg = 0x0F + RAM(0x0110 + r.x);
+    return egg < 0x10 || egg >= 0x20 || !(RAM(RAM_aobject_flag + egg) & 0x80) ||
+           RAM(RAM_aobject_pointer + egg) != 0x3A || RAM(0x0110 + egg) != r.x;
+}
+
+/* Extend only the flight before the egg release. The AI still measures
+ * the original distance to the player at $AC52. Map the incoming bird
+ * and its attached egg from just beyond the wide edge to their original
+ * positions before contact can occur. Shots use the same displacement. */
+int mm2_pipi_entry_offset(int slot, int cam) {
+    if (slot < 16 || slot >= 32 || !g_mm2_pipi_entry || !s_enabled || g_mm2_view_width <= 256 ||
+        g_mm2_spawns != MM2_SPAWN_WIDENED || mm2_coop_enabled()) return 0;
+    if (RAM(RAM_aobject_pointer + slot) == 0x3A) {
+        int parent = RAM(0x0110 + slot);
+        if (parent < 16 || parent >= 32 || RAM(0x0110 + parent) != slot - 15 ||
+            !(RAM(RAM_aobject_flag + parent) & 0x80)) return 0;
+        slot = parent;
+    }
+    if (RAM(RAM_aobject_pointer + slot) != 0x38 || RAM(0x04E0 + slot)) return 0;
+    int side = (RAM(RAM_aobject_flag + slot) & 0x40) ? -1 : 1;
+    int player = obj16(0), distance = side * (obj16(slot) - player);
+    int start = cam + (side > 0 ? 248 : 8);
+    int span = side * (start - player) - 48;
+    if (distance <= 48 || span <= 0) return 0;
+    int nx0;
+    int left = mm2_view_left(cam, g_mm2_view_width, mm2_run_left(RAM(RAM_zstart_scrolling_mapset)),
+                             mm2_run_right(RAM(RAM_zend_scrolling_mapset)), &nx0);
+    int edge = side > 0 ? left + g_mm2_view_width + 16 : left - 16;
+    int remaining = distance - 48;
+    if (remaining > span) remaining = span;
+    return (edge - start) * remaining / span;
 }
 
 static int enemy_begin_hook(uint16_t addr) {
@@ -321,11 +388,32 @@ static int enemy_begin_hook(uint16_t addr) {
     }
     int rel = e - camera16(), native = rel >= 0 && rel < 256;
     int tag = slot_tag(slot);
+    int type = RAM(RAM_aobject_pointer + slot), left, right;
+    /* The wide table cursor can pass a one-shot stop, reverse and spawn
+     * another source without crossing the stop again. A full actor pool
+     * can also lose the stop entirely. Check the original camera every
+     * turn, independently of the source's moving X and travel direction. */
+    if (!mm2_coop_enabled() && (tag >> 8) == 1 &&
+        mm2_generator_bounds(RAM(RAM_zcurrent_stage), type, tag & 255, &left, &right) &&
+        (camera16() <= left || camera16() + 255 >= right)) {
+        if (!RAM(0x0620 + slot) && !native) {
+            int wl, wr;
+            mm2_game_view(&wl, &wr);
+            if (e >= wl && e <= wr) {
+                s_dtag[slot] = (uint16_t)tag;
+                s_dstate[slot] = D_DORMANT;
+                return 0;
+            }
+        }
+        delete_object(slot);
+        s_dstate[slot] = D_SKIP;
+        return 0;
+    }
     if (s_dstate[slot] == D_NONE || s_dtag[slot] != tag) {
         /* first sight of this object: with the original spawn timing it waits,
          * drawn and frozen, until the original window would have created it */
         s_dtag[slot] = (uint16_t)tag;
-        s_dstate[slot] = !mm2_coop_enabled() && is_zone_marker(RAM(RAM_aobject_pointer + slot)) && !native ? D_DORMANT : D_ACTIVE;
+        s_dstate[slot] = !mm2_coop_enabled() && is_zone_marker(type) && !native ? D_DORMANT : D_ACTIVE;
         if (s_dstate[slot] == D_DORMANT) s_stat[ST_DORMANT]++;
     }
     if (s_dstate[slot] == D_DORMANT) {
@@ -335,7 +423,10 @@ static int enemy_begin_hook(uint16_t addr) {
         else if (e < wl || e > wr) { delete_object(slot); s_dstate[slot] = D_SKIP; return 0; }
         else return 0;                      /* stays frozen: dispatch is redirected */
     }
-    if (s_dstate[slot] != D_ACTIVE || !needs_frame(slot)) return 0;
+    if (s_dstate[slot] != D_ACTIVE) return 0;
+    int entry_offset = mm2_pipi_entry_offset(slot, camera16());
+    int visible = entry_offset || needs_frame(slot);
+    if (!visible && (native || mm2_coop_enabled())) return 0;
     /* The object runs its handler under the widened view.  Mover: the camera is placed on it for the mover's
      * on-screen test only (mover_begin_hook).  Beyond the native picture its 8-bit values are wrong (they wrap
      * and $2F deletes it), so there they are replaced by an object-centred frame; inside the picture they are
@@ -344,23 +435,28 @@ static int enemy_begin_hook(uint16_t addr) {
     s_e.z2d = RAM(0x2D);
     if(s_e.context_set)POKE(0x2D,(uint8_t)(mm-camera16()));
     int e8 = (e - camera16()) & 0xFF;                 /* $2E as the original computes it */
+    /* $EEBA and $EFB3 test contact BEFORE retiring an off-screen actor.
+     * Preserve its real high byte and mover so it can still leave. Keep
+     * the player and shots a half-page away in the 8-bit hit tests. */
+    if (!visible) POKE(0x2D, (uint8_t)(e8 ^ 0x80));
     for (int k = 2; k <= 9; k++) {
         s_e.cx[k] = RAM(WEAPON_CX + k);
-        int d = obj16(k) - e;
+        int d = obj16(k) - (e + entry_offset);
         int v;
-        if (margin) v = sat8(d);
+        if (!visible) v = e8 ^ 0x80;
+        else if (margin) v = sat8(d);
         else if (d >= 0x40 || d <= -0x40 || e8 + d < 0 || e8 + d > 255) v = e8 >= 0x80 ? e8 - 0x80 : e8 + 0x80;   /* out of reach */
         else v = e8 + d;
         POKE(WEAPON_CX + k, (uint8_t)v);
     }
     s_e.vcam = e - 0x80;       /* the camera is placed here only inside the mover's on-screen test */
     s_e.cam_set = 0;
-    if (margin) {
+    if (visible && margin) {
         POKE(0x2D, (uint8_t)sat8(mm - e));
         POKE(0x2E, 0x80);
         POKE(0x2F, 0);
     }
-    s_e.active = 1;
+    s_e.active = visible ? FRAME_VISIBLE : FRAME_LEAVING;
     s_stat[ST_FRAMES_ENEMY]++;
     return 0;
 }
@@ -419,7 +515,7 @@ static int enemy_next_hook(uint16_t addr) {
  * generator's birds, the anko lamp's children) is placed at the real edge. */
 static int mover_begin_hook(uint16_t addr) {
     (void)addr;
-    if (!s_e.active || s_e.cam_set) return 0;
+    if (s_e.active != FRAME_VISIBLE || s_e.cam_set) return 0;
     s_e.cam_lo = RAM(RAM_zscreen_xcoord);
     s_e.cam_hi = RAM(RAM_zscreen_id);
     /* the object's place NOW: a handler may have moved it since the loop began (the pipi generator
@@ -588,7 +684,7 @@ static const char *SITES[] = {
     "mm2.widescreen.enemy-dispatch-a", "mm2.widescreen.enemy-dispatch-b", "mm2.widescreen.enemy-dispatch-c",
     "mm2.widescreen.stand-a", "mm2.widescreen.stand-b", "mm2.widescreen.stand-c", "mm2.widescreen.stand-d",
     "mm2.widescreen.slot-full", "mm2.widescreen.mover-l", "mm2.widescreen.mover-l-end", "mm2.widescreen.mover-r", "mm2.widescreen.mover-r-end",
-    "mm2.widescreen.zone-remove", "mm2.widescreen.zone-remove-end",
+    "mm2.widescreen.zone-remove", "mm2.widescreen.zone-remove-end", "mm2.widescreen.pipi-cleanup",
     "mm2.widescreen.find-objects", "mm2.widescreen.enemy-a",  "mm2.widescreen.enemy-b",  "mm2.widescreen.enemy-next-a",
     "mm2.widescreen.enemy-next-b", "mm2.widescreen.weapon-a", "mm2.widescreen.weapon-b", "mm2.widescreen.weapon-next",
 };
@@ -741,6 +837,7 @@ void mm2_game_register(void) {
         !nes_mod_register_function_entry_plugin("mm2.widescreen.enemy-dispatch-a", 0x9296, enemy_dispatch_hook) ||
         !nes_mod_register_function_entry_plugin("mm2.widescreen.enemy-dispatch-b", 0x92D5, enemy_dispatch_hook) ||
         !nes_mod_register_function_entry_plugin("mm2.widescreen.enemy-dispatch-c", 0x92E4, enemy_dispatch_hook) ||
+        !nes_mod_register_function_entry_plugin("mm2.widescreen.pipi-cleanup", 0xAC85, pipi_cleanup_hook) ||
         !nes_mod_register_function_entry_plugin("mm2.widescreen.zone-remove", 0x9652, zone_remove_begin_hook) ||
         !nes_mod_register_function_entry_plugin("mm2.widescreen.zone-remove-end", 0x9666, zone_remove_end_hook) ||
         !nes_mod_register_function_entry_plugin("mm2.widescreen.stand-a", 0x8D23, stand_a_hook) ||

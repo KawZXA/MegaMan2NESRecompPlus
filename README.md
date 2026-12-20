@@ -121,6 +121,14 @@ No ROMs are included. Use an unmodified **Mega Man 2 (USA)** ROM.
 
 **Handy controls:** `Alt+Enter` toggles fullscreen. Press `Escape`, or both stick clicks on a controller, for the system menu.
 
+## Sharing a replay
+
+Leave **Replay capture** on in **Mods**. After an offline gameplay problem,
+quit normally and send the newest `Mega-Man-2-replay-*.zip` in the
+diagnostics folder beside the game. Mention the stage and roughly when it
+happened. Each ZIP covers up to about an hour of play and can contain save
+data and local paths. Share it privately. See DIAGNOSTICS.md for crash recovery.
+
 ## Netplay
 
 ¹ Co-op can also be played online from the launcher: one player hosts, and others join. All players need the same release, and the host's mod choices apply to the session. If slide or charge shot is enabled, each player needs their own Mega Man 4 ROM. See [co-op and netplay settings](docs/COOP-NETPLAY.md).
