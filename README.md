@@ -4,20 +4,32 @@
 
 # ⚡ Mega Man 2 Plus
 
-**Mega Man, Proto Man, Roll, Bass, and Duo. Up to 8 players in local co-op and online rooms — now with a Save/Load system and an official Android release.**
+**Mega Man, Proto Man, Roll, Bass, Duo, and Quint. Up to 8 players in local co-op and online rooms — now with a redesigned launcher, selectable music & UI sounds, +25% Turbo Mode, Save/Load system, and an official Android release.**
 
-Play *Mega Man 2* on PC and **Android** with **multi-slot saves**, **up to 8-player local co-op and online rooms**, five playable characters (**Mega Man**, **Proto Man**, **Roll**, **Bass**, and **Duo**), **Extra Difficult** mode, **Proto Man Challenge** (MM9/10 style), **Separate 2-Window mode**, custom character colors, horizontal boss health bar, Mega Man 4's slide and charge shot, and widescreen. Every mod is optional: turn them off anytime to play the classic experience.
+Play *Mega Man 2* on PC and **Android** with **multi-slot saves**, **up to 8-player local co-op and online rooms**, six playable characters (**Mega Man**, **Proto Man**, **Roll**, **Bass**, **Duo**, and **Quint**), **Turbo Mode (+25% speed)**, **Extra Difficult** mode, **Proto Man Challenge** (MM9/10 style), a **redesigned launcher menu** with **UI sound effects** and **selectable soundtrack music**, **Separate 2-Window mode**, custom character colors, horizontal boss health bar, Mega Man 4's slide and charge shot, and widescreen. Every mod is optional: turn them off anytime to play the classic experience.
 
-📥 **[Download](#getting-started)** · 💾 [Saves](#save--load-system) · 📱 [Android](#official-android-release) · 🌐 [8P Local & Online](#up-to-8-player-co-op-local--online) · 🚀 [Getting started](#getting-started) · ✨ [Features](#features)
+📥 **[Download](#getting-started)** · 🎵 [Launcher & Audio](#redesigned-launcher-ui-sounds--selectable-music) · 💾 [Saves](#save--load-system) · 📱 [Android](#official-android-release) · 🌐 [8P Local & Online](#up-to-8-player-co-op-local--online) · 🚀 [Getting started](#getting-started) · ✨ [Features](#features)
 
 <p align="center">
-  <img src="https://i.imgur.com/PSWseYv.png" width="852" alt="Mega Man 2 Plus title screen featuring all five playable characters">
-  <br><em>Mega Man 2 Plus — title screen featuring Mega Man, Proto Man, Roll, Bass, and Duo.</em>
+  <img src="https://i.imgur.com/PSWseYv.png" width="852" alt="Mega Man 2 Plus title screen featuring the playable characters">
+  <br><em>Mega Man 2 Plus — title screen featuring the expanded playable roster.</em>
 </p>
+
+## 🎵 Redesigned Launcher, UI Sounds & Selectable Music
+
+**Mega Man 2 Plus** features a refreshed launcher menu designed for quick access to mods, characters, controls, and online lobbies — complete with custom audio touches.
+
+<p align="center">
+  <img src="https://i.imgur.com/c01jPWD.png" width="852" alt="Mega Man 2 Plus redesigned launcher menu">
+  <br><em>The redesigned Mega Man 2 Plus launcher menu with built-in music controls and customization.</em>
+</p>
+
+- 🔊 **UI Hover & Click Sounds:** responsive audio feedback as you hover, tap, and navigate through the launcher menus (can be toggled on or off in Settings).
+- 🎶 **Selectable Launcher Music:** pick and play your favorite *Mega Man 2* soundtrack tracks directly from the launcher, skip between tracks, or enable **Random Music on Launch** so every startup has a fresh theme.
 
 ## 💾 Save & Load System
 
-**Mega Man 2 Plus** now includes a dedicated **Save/Load menu** right from the title screen, so you don't have to rely solely on passwords or lose your progress.
+**Mega Man 2 Plus** includes a dedicated **Save/Load menu** right from the title screen, so you don't have to rely solely on passwords or lose your progress.
 
 <p align="center">
   <img src="https://i.imgur.com/w4mmvc1.png" width="852" alt="Mega Man 2 Plus Save and Load menu screen">
@@ -29,22 +41,22 @@ Play *Mega Man 2* on PC and **Android** with **multi-slot saves**, **up to 8-pla
 
 ## 📱 Official Android Release
 
-**Mega Man 2 Plus** now has an official **Android** build alongside Windows, complete with built-in **touch controls** for playing on the go.
+**Mega Man 2 Plus** has an official **Android** build alongside Windows, complete with built-in **touch controls** for playing on the go.
 
 <p align="center">
   <img src="https://i.imgur.com/B3fghma.png" width="852" alt="Mega Man 2 Plus running on Android with touch controls">
   <br><em>Official Android version with on-screen touch controls.</em>
 </p>
 
-- 👆 **Touch controls ready:** play comfortably on mobile with dedicated touch inputs.
-- 🔄 **Same Plus features:** includes saves, the playable roster (including **Duo**), widescreen, enhancements, and seamless APK updates over previous builds without losing your ROMs, saves, or settings.
+- 👆 **Touch controls ready:** play comfortably on mobile with dedicated, customizable touch inputs.
+- 🔄 **Same Plus features:** includes saves, the full 6-character roster (including **Duo** and **Quint**), **Turbo Mode (+25% speed)**, widescreen, enhancements, and seamless APK updates over previous builds without losing your ROMs, saves, or settings.
 
 ## 🎮 Up to 8-player co-op (local & online)
 
 Bring friends through Dr. Wily's stages with **up to 8 players simultaneously** — both in **local co-op** and in **online rooms**.
 
 <p align="center">
-  <img src="https://i.imgur.com/e4xKFng.png" width="852" alt="Air Man stage showing all five characters in co-op">
+  <img src="https://i.imgur.com/e4xKFng.png" width="852" alt="Air Man stage showing characters in co-op">
   <br><em>Co-op action on Air Man's stage showcasing the roster together.</em>
 </p>
 
@@ -54,23 +66,25 @@ Bring friends through Dr. Wily's stages with **up to 8 players simultaneously** 
 - 🧱 **Invisible co-op walls.** Keeps teammates inside the active camera bounds so nobody gets left off-screen unexpectedly.
 - 🤝 **Nobody gets left behind.** Players can push into the next room and teammates come along. Prefer to wait for each other? Turn on **Both players must reach transitions**.
 - 🚪 **Drop in, drop out.** Hold Select for 1.5 seconds to step out, then press it again to jump back in. A fallen player comes back at the checkpoint, and the team only loses a life if the whole team goes down.
-- 🎭 **Pick your hero.** Every player can freely choose between **Mega Man**, **Proto Man**, **Roll**, **Bass**, and **Duo**.
+- 🎭 **Pick your hero.** Every player can freely choose between **Mega Man**, **Proto Man**, **Roll**, **Bass**, **Duo**, and **Quint**.
 
-## 🤖 Playable Characters: Mega Man, Proto Man, Roll, Bass & Duo
+## 🤖 Playable Characters: Mega Man, Proto Man, Roll, Bass, Duo & Quint
 
-Play solo, in local co-op, or online with five distinct characters:
+Play solo, in local co-op, or online with six distinct characters:
 
 - 💙 **Mega Man**: Classic balanced gameplay with full Mega Buster and special weapon support.
 - 🛡️ **Proto Man**: Features his signature shield while jumping. Enable **Proto Man Challenge** for a faithful **Mega Man 9 & 10** experience — double damage taken, classic knockback, and a 2-shot limit for a true veteran challenge.
 - 🧹 **Roll**: Comes with her own sprite set and her signature **Broom attack** for close-range combat alongside standard weapons.
 - 🔫 **Bass**: Equipped with his iconic **multi-directional rapid-fire Bass Buster** (machine gun style) and unique movement feel.
-- 🌌 **Duo**: New playable character with a 3-level chargeable punch that returns to his arm with ground and mid-air catch animations, plus an offensive dash with *Castlevania*-style knockback while staying faced toward the target.
+- 🌌 **Duo**: Playable with a 3-level chargeable punch that returns to his arm with ground and mid-air catch animations, plus an offensive dash with *Castlevania*-style knockback while staying faced toward the target.
+- 🟢 **Quint**: New playable character featuring his iconic **Sakugarne** pogo-jackhammer with spring bounce and compression physics, enemy crushing, flying rock debris, and shield support.
 
 🎨 You can also customize **character colors** to give your team a personalized look.
 
-## 🔥 Extra Difficult Mode & Boss HUD
+## 🔥 Turbo Mode (+25% Speed), Extra Difficult & Boss HUD
 
-- 💀 **Extra Difficult**: A brand-new higher difficulty option designed for players who want an even tougher challenge beyond the original Difficult mode.
+- ⏩ **Turbo Mode (+25% Speed)**: Boosts overall gameplay speed by **25%** for faster, snappier runs across stages and boss fights — fully optional and synced in Solo, Local Co-op, and Online play.
+- 💀 **Extra Difficult**: A higher difficulty option designed for players who want an even tougher challenge beyond the original Difficult mode.
 - 📊 **Horizontal Boss Health Bar**: Boss health is displayed cleanly in a **horizontal bar**, keeping the screen unobstructed during hectic multiplayer fights.
 
 ## 💥 Slide and charge shot from Mega Man 4
@@ -115,11 +129,13 @@ See more of every stage. **Fit** (on by default) fills your window, or choose a 
 
 | Feature | What it does | Default |
 |---|---|:---:|
+| 🎵 **Launcher Music & UI Sounds** | Selectable *Mega Man 2* launcher soundtrack with random-on-launch support plus hover/click UI sound effects. | On |
 | 💾 **Save & Load Menu** | Multi-slot saving and loading right from the title screen. | Available |
-| 📱 **Official Android Build** | Native Android release with built-in touch controls. | Available |
+| 📱 **Official Android Build** | Native Android release with built-in customizable touch controls. | Available |
 | 🌐 **Online Rooms (Up to 8P)** | Host or join online rooms with up to 8 players, with controller support on both sides. | Available |
 | 👥 **Local Co-op (Up to 8P)** | Play locally with up to 8 players/controllers simultaneously, each with their own health bar. | Off |
-| 🤖 **Playable Characters** | Play as **Mega Man**, **Proto Man**, **Roll** (with Broom attack), **Bass** (with rapid-fire directional buster), or **Duo** (chargeable punch & offensive dash). | Off |
+| 🤖 **Playable Characters** | Play as **Mega Man**, **Proto Man**, **Roll** (Broom attack), **Bass** (rapid-fire directional buster), **Duo** (chargeable punch & offensive dash), or **Quint** (Sakugarne pogo-jackhammer & debris). | Off |
+| ⏩ **Turbo Mode (+25% Speed)** | Increases game speed by **25%** for faster, high-tempo gameplay (synced in co-op & online). | Off |
 | 🛡️ **Proto Man Challenge** | Plays like Proto Man in *Mega Man 9 & 10* for a tougher, classic challenge. | Off |
 | 💀 **Extra Difficult** | An extra difficulty tier beyond the original game for veteran players. | Off |
 | 🎨 **Custom Colors** | Change character color palettes to personalize your look. | Default |
@@ -140,7 +156,7 @@ Turn features on and off in the launcher's **Mods** page. Remap controls in **Co
 1. Download the **Mega Man 2 Plus** Windows ZIP and extract it (or install the **Android APK** directly on your device).
 2. Run `MegaMan2Recomp.exe` (or open the Android app) and select your own **Mega Man 2 (USA)** ROM.
 3. Set up your controllers/keyboard in **Controls** (or use the built-in touch controls on Android).
-4. Pick your mods, characters, colors in **Mods**, then press **Play**.
+4. Pick your mods, characters, colors, and options in **Mods**, then press **Play**.
 
 For co-op, enable **Co-op** in Mods, set your player count (up to 8P), and assign a controller to each seat in Controls. For slide and charge shot, select your **Mega Man 4 (USA)** ROM when you enable them.
 
@@ -168,7 +184,7 @@ data and local paths. Share it privately. See DIAGNOSTICS.md for crash recovery.
   - Proto Man sprites ripped and edited by **Mister Man** via [The Spriters Resource](https://www.spriters-resource.com/wii/mm9/asset/68438/).
   - **Duo sprite**: [Mr. Kiwi](https://www.spriters-resource.com/profile/mr.+kiwi/) via The Spriters Resource.
   - **Roll sprite**: [YorkieYT](https://www.spriters-resource.com/profile/yorkieyt/) via The Spriters Resource.
-  - Plus custom Bass sprite sheets. Original character graphics: Capcom.
+  - Plus custom Bass and Quint sprite sheets. Original character graphics: Capcom.
 - 🧩 **[lsmmega/mm2](https://github.com/lsmmega/mm2)**: The Mega Man 2 disassembly.
 - ⚙️ Built with [NESRecomp](https://github.com/mstan/nesrecomp) and [recomp-ui](https://github.com/mstan/recomp-ui).
 
